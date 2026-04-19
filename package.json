@@ -1,0 +1,59 @@
+{
+  "name": "typo-animation",
+  "version": "0.1.0",
+  "description": "Small dependency-free text reveal animation library.",
+  "type": "module",
+  "main": "./dist/typo-animation.umd.cjs",
+  "module": "./dist/typo-animation.js",
+  "types": "./dist/index.d.ts",
+  "browser": "./dist/typo-animation.js",
+  "unpkg": "./dist/typo-animation.umd.cjs",
+  "jsdelivr": "./dist/typo-animation.umd.cjs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/typo-animation.js",
+      "require": "./dist/typo-animation.umd.cjs"
+    }
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run clean && vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "audit:runtime": "npm audit --omit=dev",
+    "pack:dry": "npm pack --dry-run",
+    "publish:dry": "npm publish --dry-run --access public",
+    "publish:public": "npm publish --access public",
+    "release:patch": "npm version patch && npm publish --access public",
+    "release:minor": "npm version minor && npm publish --access public",
+    "release:major": "npm version major && npm publish --access public",
+    "verify": "npm run build && npm run test && npm run audit:runtime && npm run pack:dry",
+    "prepublishOnly": "npm run verify"
+  },
+  "keywords": [
+    "text",
+    "animation",
+    "typography",
+    "typing",
+    "reveal",
+    "grapheme"
+  ],
+  "license": "MIT",
+  "packageManager": "npm@10.9.3",
+  "devDependencies": {
+    "happy-dom": "^20.9.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  }
+}
