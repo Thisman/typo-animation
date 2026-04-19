@@ -98,3 +98,11 @@ npm run release:major
 
 Before the first publish, log in with `npm login`. The package name
 `typo-animation` was available when checked on April 19, 2026.
+
+## GitHub Release CI
+
+Pushes to `main` run `.github/workflows/release.yml`. The workflow verifies the
+package, reads `package.json` version, and creates a GitHub Release with tag
+`v<version>`. Release assets include the npm tarball, a `dist` zip, and a
+package archive. If the release already exists, the workflow skips release
+creation; bump `package.json` version before the next release.
