@@ -1,108 +1,68 @@
 # typo-animation
 
-Small dependency-free text reveal animation library for the browser.
+Reveal text one symbol at a time, or animate only the part that changes. The browser library has no runtime dependencies. Your CSS controls the typography and dimensions.
 
-```ts
+```js
 import { typoAnimation } from "typo-animation";
 
-const controller = typoAnimation.show("Animated text", {
-  root: document.querySelector("#preview")!,
+const root = document.querySelector("#preview");
+const label = typoAnimation.create({ root }, "Score: 18");
+label.setText("Score: 19"); // Only the last digit changes.
+```
+
+## Install from a GitHub release
+
+Download [typo-animation-0.1.0.tgz](https://github.com/Thisman/typo-animation/releases/download/v0.1.0/typo-animation-0.1.0.tgz) into your project directory. Install the local archive with npm.
+
+```sh
+npm install ./typo-animation-0.1.0.tgz
+```
+
+The [release](https://github.com/Thisman/typo-animation/releases/tag/v0.1.0) also includes a ZIP of the compiled files. The GitHub workflow publishes release assets separately from the npm registry.
+
+## Reveal a line
+
+Add `<div id="preview"></div>` to the page. In a browser module bundled with your app, start the reveal after the element exists.
+
+```js
+import { typoAnimation } from "typo-animation";
+
+const run = typoAnimation.show("Ready to play", {
+  root: document.querySelector("#preview"),
   delay: 40,
   offset: 8,
   duration: 240
 });
 
-controller.promise.then(() => {
-  console.log("done");
-});
+await run.promise;
 ```
 
-## API
+`show` inserts the whole line before the first animation frame. Each symbol starts **40 ms** after the previous one, **8 px** above its final position, and settles over **240 ms**. These are the defaults. Override `easing` to change the default `cubic-bezier(0.2, 0, 0, 1)` curve.
 
-```ts
-typoAnimation.show(text, {
-  root,
-  delay,
-  offset,
-  duration,
-  easing
-});
+Use `run.finish()` to reveal everything immediately, `run.cancel()` to stop the animation or `run.reset()` to replay it with a new controller. Reduced motion preferences are respected.
+
+## Edit a live label
+
+`create(settings, initialText)` returns an editable instance. `setText` preserves the common prefix and suffix, replacing the range between them. The library uses `Intl.Segmenter` when available to keep grapheme clusters together.
+
+```js
+label.append("!");
+label.insert(0, ">");
+label.remove(0, 1);
+label.getText(); // "Score: 19!"
 ```
 
-- `root` is required and must be an `HTMLElement`.
-- `delay` is the time in milliseconds between symbol starts. Default: `40`.
-- `offset` is the initial upward offset in pixels. Default: `8`.
-- `duration` is each symbol animation duration in milliseconds. Default: `240`.
-- `easing` is a CSS easing string. Default: `cubic-bezier(0.2, 0, 0, 1)`.
-
-`show` returns a controller with `promise`, `cancel()`, `finish()`, and `reset()`.
-
-For incremental text editing, create a stateful instance:
-
-```ts
-const text = typoAnimation.create({
-  root: document.querySelector("#preview")!,
-  delay: 28,
-  offset: 14,
-  duration: 220
-});
-
-text.append("A");
-text.insert(0, ">");
-text.remove(1);
-text.setText("Only changed symbols animate");
-```
-
-`setText` compares the current and next grapheme arrays. Existing matching symbols keep their DOM nodes, inserted symbols animate in, and removed symbols animate out before their nodes are deleted.
-
-## Layout Contract
-
-The library inserts the full text into `root` before the first animation frame, then animates only `opacity` and `transform`. It does not set font, color, size, spacing, width, or height. Give the container its dimensions and typography in your own CSS.
-
-```css
-#preview {
-  width: 480px;
-  height: 160px;
-  overflow: hidden;
-  font: 32px/1.3 system-ui;
-}
-```
+`label.clear()` removes the text. `label.destroy()` clears pending work and empties the element. Starting a new instance on the same element replaces its previous owner.
 
 ## Development
 
-```bash
-npm install
+```sh
+npm ci
 npm run dev
-npm run test
-npm run build
 ```
 
-## Package
+Run `npm test` for the test suite or `npm run verify` for the build, tests, runtime audit and package dry run. The package includes ESM, UMD, type declarations, the README, changelog and license.
 
-The npm package ships only the generated `dist` files plus package metadata,
-README, and license.
+[Release workflow](.github/workflows/release.yml) creates a GitHub release for each new `package.json` version on `main`. Existing releases are skipped. For a separate npm release, inspect `npm run publish:dry` first. Maintainers can use `npm run publish:public` or the `release:patch`, `release:minor` and `release:major` scripts to bump and publish.
 
-```bash
-npm run verify
-npm run publish:dry
-npm run publish:public
-```
-
-Release helpers are available when you want npm to bump the version first:
-
-```bash
-npm run release:patch
-npm run release:minor
-npm run release:major
-```
-
-Before the first publish, log in with `npm login`. The package name
-`typo-animation` was available when checked on April 19, 2026.
-
-## GitHub Release CI
-
-Pushes to `main` run `.github/workflows/release.yml`. The workflow verifies the
-package, reads `package.json` version, and creates a GitHub Release with tag
-`v<version>`. Release assets include the npm tarball, a `dist` zip, and a
-package archive. If the release already exists, the workflow skips release
-creation; bump `package.json` version before the next release.
+[Changelog](CHANGELOG.md) · [MIT license](LICENSE)
